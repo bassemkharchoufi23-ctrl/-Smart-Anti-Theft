@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureBox - Suivi</title>
+
+  <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; }
+    #info { padding: 16px; background: #2e7d32; color: white; }
+    #login { padding: 16px; }
+    input, button { padding: 10px; margin: 5px 0; }
+    input { width: min(90%, 320px); }
+    button { cursor: pointer; }
+    #map { height: 65vh; min-height: 350px; }
+    #status { margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <div id="info">
+    <strong>SecureBox — Carte de suivi</strong>
+    <div id="status">Connectez-vous pour afficher votre position.</div>
+  </div>
+
+  <div id="login">
+    <form id="loginForm">
+      <input id="email" type="email" placeholder="Votre email"
+        autocomplete="username" required>
+      <br>
+      <input id="password" type="password" placeholder="Mot de passe"
+        autocomplete="current-password" required>
+      <br>
+      <button type="submit">Se connecter</button>
+      <button type="button" id="logout" hidden>Se déconnecter</button>
+    </form>
+  </div>
+
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    // Remplace ces valeurs par celles de Firebase Console.
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const status = document.getElementById("status");
+    const loginForm = document.getElementById("loginForm");
+    const logoutButton = document.getElementById("logout");
+
+    const map = L.map("map").setView([33.8869, 9.5375], 6);
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
+
+    let marker = null;
+    let locationListener = null;
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      status.textContent = "Connexion en cours...";
+
+      try {
+        await auth.signInWithEmailAndPassword(
+          document.getElementById("email").value.trim(),
+          document.getElementById("password").value
+        );
+      } catch (error) {
+        status.textContent = "Erreur de connexion : " + error.message;
+      }
+    });
+
+    logoutButton.addEventListener("click", async () => {
+      await auth.signOut();
+    });
+
+    auth.onAuthStateChanged((user) => {
+      if (locationListener) {
+        locationListener();
+        locationListener = null;
+      }
+
+      marker = null;
+      loginForm.hidden = !!user;
+      logoutButton.hidden = !user;
+
+      if (!user) {
+        status.textContent = "Connectez-vous pour voir votre téléphone.";
+        return;
+      }
+
+      status.textContent = "Connexion à la localisation...";
+
+      // L'UID vient du compte connecté, jamais d'un paramètre du lien.
+      const points = db.collection("users")
+        .doc(user.uid)
+        .collection("tracking");
+
+      locationListener = points
+        .orderBy("time", "desc")
+        .limit(1)
+        .onSnapshot((snapshot) => {
+          if (snapshot.empty) {
+            status.textContent = "Aucune position enregistrée.";
+            return;
+          }
+
+          const data = snapshot.docs[0].data();
+
+          if (typeof data.lat !== "number" ||
+              typeof data.lng !== "number") {
+            status.textContent = "Coordonnées invalides.";
+            return;
+          }
+
+          const position = [data.lat, data.lng];
+
+          if (!marker) {
+            marker = L.marker(position).addTo(map);
+          } else {
+            marker.setLatLng(position);
+          }
+
+          map.setView(position, 16);
+
+          const date = data.time && data.time.toDate
+            ? data.time.toDate().toLocaleString()
+            : "Heure indisponible";
+
+          status.textContent = "Dernière position reçue : " + date;
+        }, (error) => {
+          status.textContent =
+            "Lecture refusée ou impossible. Vérifiez les règles Firestore.";
+          console.error(error);
+        });
+    });
+  </script>
+</body>
+</html>

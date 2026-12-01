@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    // Chaque utilisateur n'accède qu'à son propre sous-arbre
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /settings/{doc} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /vault/{doc} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /incidents/{doc} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false; // écrit par Cloud Functions uniquement
+      }
+    }
+
+    // Alertes (semaine 3) — lecture seule client
+    match /alerts/{alertId} {
+      allow create: if request.auth != null;
+      allow read:   if request.auth != null;
+      allow update, delete: if false;
+    }
+  }
+}
+
+

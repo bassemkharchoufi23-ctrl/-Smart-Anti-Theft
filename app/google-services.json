@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "120030488812",
+    "project_id": "healthy-booth-511615-r0",
+    "storage_bucket": "healthy-booth-511615-r0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:120030488812:android:a408b3e7a19fdbfd82ddc9",
+        "android_client_info": {
+          "package_name": "com.example.securebox"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgLsGrAKz6ttO8jh64E9ckxzNaIrUPRGE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:120030488812:android:2119bb003176df7e82ddc9",
+        "android_client_info": {
+          "package_name": "tn.securebox"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgLsGrAKz6ttO8jh64E9ckxzNaIrUPRGE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

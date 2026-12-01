@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Smart Anti-Theft</string>
+    <string name="applock_service_label">Smart Anti-Theft - Verrouillage d\'apps</string>
+    <string name="applock_service_description">Détecte l\'ouverture des applications ajoutées au coffre SecureBox afin de demander votre code. Le contenu de l\'écran n\'est pas lu.</string>
+</resources>
